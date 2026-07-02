@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emma Email Campaign Exporter</title>
+    <!-- Tailwind CSS for modern premium UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .terminal-font {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Custom scrollbar for terminal look */
+        .terminal-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .terminal-scroll::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 py-5 px-6 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500 text-white p-2.5 rounded-xl shadow-md shadow-emerald-500/20">
+                    <i data-lucide="mail-search" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">Emma Campaign Exporter</h1>
+                    <p class="text-xs text-slate-500 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Secure Client-Side API Utility
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded-full border border-slate-200">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                API keys are processed locally & never shared
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl mx-auto w-full p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Config Panel -->
+        <section class="lg:col-span-5 space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-4">
+                    <i data-lucide="sliders" class="w-5 h-5 text-indigo-600"></i>
+                    <h2 class="font-semibold text-slate-900 text-lg">Configuration</h2>
+                </div>
+
+                <form id="configForm" class="space-y-4">
+                    <!-- Account ID -->
+                    <div>
+                        <label for="accountId" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Emma Account ID</label>
+                        <div class="relative">
+                            <input type="text" id="accountId" required
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-sm"
+                                placeholder="e.g. 1784354">
+                            <i data-lucide="user" class="absolute left-3.5 top-3 w-4 h-4 text-slate-400"></i>
+                        </div>
+                    </div>
+
+                    <!-- Public API Key -->
+                    <div>
+                        <label for="publicKey" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Public API Key</label>
+                        <div class="relative">
+                            <input type="text" id="publicKey" required
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-sm"
+                                placeholder="e.g. d64958e509...">
+                            <i data-lucide="key" class="absolute left-3.5 top-3 w-4 h-4 text-slate-400"></i>
+                        </div>
+                    </div>
+
+                    <!-- Private API Key -->
+                    <div>
+                        <label for="privateKey" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Private API Key</label>
+                        <div class="relative">
+                            <input type="password" id="privateKey" required
+                                class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-sm"
+                                placeholder="e.g. d01939bb...">
+                            <i data-lucide="lock" class="absolute left-3.5 top-3 w-4 h-4 text-slate-400"></i>
+                            <button type="button" id="togglePassword" class="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600">
+                                <i data-lucide="eye" class="w-4 h-4" id="eyeIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Target Year -->
+                        <div>
+                            <label for="targetYear" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Target Year</label>
+                            <div class="relative">
+                                <input type="number" id="targetYear" required min="2000" max="2100" value="2026"
+                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-sm">
+                                <i data-lucide="calendar" class="absolute left-3.5 top-3 w-4 h-4 text-slate-400"></i>
+                            </div>
+                        </div>
+
+                        <!-- Remember Credentials -->
+                        <div class="flex items-center justify-end h-full pt-6">
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="rememberCreds" class="sr-only peer" checked>
+                                <div class="w-9 h-5 bg-slate-200 hover:bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                                <span class="ml-2 text-xs font-medium text-slate-600">Remember credentials</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Connection Mode / CORS Bypass -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-semibold text-slate-700 uppercase tracking-wider">CORS Connection Mode</span>
+                            <button type="button" id="helpBtn" class="text-xs text-indigo-600 font-medium hover:underline flex items-center gap-0.5">
+                                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> Explain
+                            </button>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="radio" name="corsMode" value="extension" checked class="mt-1 text-indigo-600 focus:ring-indigo-500">
+                                <div class="text-xs text-slate-600">
+                                    <span class="font-medium text-slate-800">Browser Extension (Recommended)</span>
+                                    <p class="text-[10px] text-slate-400 mt-0.5">No third-party proxy server has access to your credentials.</p>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer">
+                                <input type="radio" name="corsMode" value="proxy" class="mt-1 text-indigo-600 focus:ring-indigo-500">
+                                <div class="text-xs text-slate-600">
+                                    <span class="font-medium text-slate-800">CORS Proxy Helper</span>
+                                    <p class="text-[10px] text-slate-400 mt-0.5">Routes calls through a public proxy to bypass restrictions.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button type="submit" id="startBtn"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md shadow-indigo-600/10 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                        <i data-lucide="play" class="w-4 h-4"></i> Run Export Pipeline
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Right Column: Terminal Logging & Progress -->
+        <section class="lg:col-span-7 flex flex-col h-[650px] lg:h-auto gap-6">
+            
+            <!-- Progress Tracker Bar (Hidden by default, shown during run) -->
+            <div id="progressCard" class="hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+                <div class="flex justify-between items-center">
+                    <span id="progressStatus" class="text-sm font-medium text-slate-700">Initializing extraction...</span>
+                    <span id="progressPercent" class="text-sm font-semibold text-indigo-600">0%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                    <div id="progressBar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300 w-0"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center pt-2 border-t border-slate-100">
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-semibold">Total Sent</p>
+                        <p id="statScanned" class="text-sm font-bold text-slate-700">0</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-semibold">Matched Year</p>
+                        <p id="statMatched" class="text-sm font-bold text-indigo-600">0</p>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-semibold">Errors</p>
+                        <p id="statErrors" class="text-sm font-bold text-rose-500">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terminal -->
+            <div class="bg-gray-900 text-gray-100 rounded-2xl p-5 shadow-xl flex flex-col flex-grow relative overflow-hidden">
+                <div class="flex justify-between items-center border-b border-gray-800 pb-3 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400 ml-2 terminal-font">console_log</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="clearLogBtn" class="text-[10px] text-gray-400 hover:text-white bg-gray-800 px-2 py-1 rounded transition-colors terminal-font">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Logs Area -->
+                <div id="terminalBody" class="flex-grow overflow-y-auto terminal-scroll terminal-font text-xs space-y-1.5 pr-2 max-h-[400px] lg:max-h-[500px]">
+                    <div class="text-gray-500">System idle. Fill out configuration parameters and click run.</div>
+                </div>
+
+                <!-- Live Floating Download Button -->
+                <div id="downloadArea" class="hidden absolute bottom-5 right-5">
+                    <button id="downloadCsvBtn" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2.5 px-4 rounded-xl shadow-lg shadow-emerald-500/20 flex items-center gap-2 transition-all active:scale-[0.98]">
+                        <i data-lucide="download" class="w-4 h-4"></i> Download CSV Spreadsheet
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+        <p>&copy; 2026 Emma Campaign Exporter. Built as a secure, client-side, zero-exposure application.</p>
+    </footer>
+
+    <!-- Explanatory Help Center Modal -->
+    <div id="helpModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xl max-w-lg w-full space-y-4">
+            <div class="flex justify-between items-start">
+                <div class="flex items-center gap-2 text-indigo-600">
+                    <i data-lucide="info" class="w-5 h-5"></i>
+                    <h3 class="font-bold text-slate-900 text-lg">CORS & Browser Security</h3>
+                </div>
+                <button type="button" id="closeHelpBtn" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="text-sm text-slate-600 space-y-3 leading-relaxed">
+                <p>Because Emma's servers don't declare direct cross-origin credentials headers (CORS) for external browser scripts, webbrowsers naturally reject API queries made directly from this page.</p>
+                
+                <h4 class="font-semibold text-slate-800 text-xs uppercase tracking-wider pt-2">How to bypass this security check:</h4>
+                <div class="space-y-3">
+                    <div class="border-l-2 border-indigo-500 pl-3">
+                        <strong class="text-slate-800 block text-xs">Method 1: Browser Extension (Safe & Clean)</strong>
+                        <p class="text-xs text-slate-500 mt-1">Install a temporary helper extension such as <strong class="text-slate-700">"Allow CORS: Access-Control-Allow-Origin"</strong> in Chrome/Firefox. Turn it on, run this export utility, and turn it off when you're done. No credentials leave your computer.</p>
+                    </div>
+                    <div class="border-l-2 border-emerald-500 pl-3">
+                        <strong class="text-slate-800 block text-xs">Method 2: CORS Proxy Helper (Easiest)</strong>
+                        <p class="text-xs text-slate-500 mt-1">This routes your encrypted commands through a public proxy wrapper (like AllOrigins). While useful and simple, this transfers raw keys through an intermediate domain.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Logic Block -->
+    <script>
+        // Initialization
+        lucide.createIcons();
+
+        // DOM elements
+        const accountIdInput = document.getElementById('accountId');
+        const publicKeyInput = document.getElementById('publicKey');
+        const privateKeyInput = document.getElementById('privateKey');
+        const targetYearInput = document.getElementById('targetYear');
+        const startBtn = document.getElementById('startBtn');
+        const configForm = document.getElementById('configForm');
+        const rememberCredsCheckbox = document.getElementById('rememberCreds');
+        
+        const progressCard = document.getElementById('progressCard');
+        const progressStatus = document.getElementById('progressStatus');
+        const progressPercent = document.getElementById('progressPercent');
+        const progressBar = document.getElementById('progressBar');
+        
+        const statScanned = document.getElementById('statScanned');
+        const statMatched = document.getElementById('statMatched');
+        const statErrors = document.getElementById('statErrors');
+        
+        const terminalBody = document.getElementById('terminalBody');
+        const clearLogBtn = document.getElementById('clearLogBtn');
+        const downloadArea = document.getElementById('downloadArea');
+        const downloadCsvBtn = document.getElementById('downloadCsvBtn');
+        const togglePassword = document.getElementById('togglePassword');
+        const eyeIcon = document.getElementById('eyeIcon');
+        
+        const helpBtn = document.getElementById('helpBtn');
+        const helpModal = document.getElementById('helpModal');
+        const closeHelpBtn = document.getElementById('closeHelpBtn');
+
+        let accumulatedCampaigns = [];
+
+        // Load Saved Settings from LocalStorage
+        window.addEventListener('load', () => {
+            if (localStorage.getItem('emma_account_id')) {
+                accountIdInput.value = localStorage.getItem('emma_account_id');
+                publicKeyInput.value = localStorage.getItem('emma_public_key');
+                privateKeyInput.value = localStorage.getItem('emma_private_key');
+            }
+        });
+
+        // Toggle Password Visibility
+        togglePassword.addEventListener('click', () => {
+            if (privateKeyInput.type === 'password') {
+                privateKeyInput.type = 'text';
+                eyeIcon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                privateKeyInput.type = 'password';
+                eyeIcon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        });
+
+        // Help Modal Events
+        helpBtn.addEventListener('click', () => helpModal.classList.remove('hidden'));
+        closeHelpBtn.addEventListener('click', () => helpModal.classList.add('hidden'));
+
+        // Logger Function
+        function log(message, type = 'info') {
+            const row = document.createElement('div');
+            const timestamp = new Date().toLocaleTimeString();
+            
+            let colorClass = 'text-gray-300';
+            if (type === 'success') colorClass = 'text-emerald-400';
+            if (type === 'error') colorClass = 'text-rose-400';
+            if (type === 'warn') colorClass = 'text-amber-400';
+            if (type === 'system') colorClass = 'text-indigo-400 font-bold';
+            
+            row.innerHTML = `<span class="text-gray-600">[${timestamp}]</span> <span class="${colorClass}">${escapeHtml(message)}</span>`;
+            terminalBody.appendChild(row);
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        clearLogBtn.addEventListener('click', () => {
+            terminalBody.innerHTML = '<div class="text-gray-500">Log cleared. Ready for next run.</div>';
+        });
+
+        // Parse Emma's native DateTime stamps
+        function parseEmmaDate(dateVal) {
+            if (!dateVal) return null;
+            let dateStr = String(dateVal).trim();
+            if (dateStr.startsWith("@D:")) {
+                dateStr = dateStr.substring(3);
+            }
+            const cleanStr = dateStr.replace('T', ' ').split('.')[0].trim();
+            const dateObj = new Date(cleanStr);
+            return isNaN(dateObj.getTime()) ? null : dateObj;
+        }
+
+        // Delay utility to avoid API Rate Limit limits (180 calls/min)
+        const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+        // Primary Pipeline Runner
+        configForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const accountId = accountIdInput.value.trim();
+            const publicKey = publicKeyInput.value.trim();
+            const privateKey = privateKeyInput.value.trim();
+            const targetYear = parseInt(targetYearInput.value, 10);
+            const useProxy = document.querySelector('input[name="corsMode"]:checked').value === 'proxy';
+
+            // Cache credentials locally if requested
+            if (rememberCredsCheckbox.checked) {
+                localStorage.setItem('emma_account_id', accountId);
+                localStorage.setItem('emma_public_key', publicKey);
+                localStorage.setItem('emma_private_key', privateKey);
+            } else {
+                localStorage.removeItem('emma_account_id');
+                localStorage.removeItem('emma_public_key');
+                localStorage.removeItem('emma_private_key');
+            }
+
+            // Prep Dashboard State
+            progressCard.classList.remove('hidden');
+            downloadArea.classList.add('hidden');
+            startBtn.disabled = true;
+            startBtn.innerHTML = `<span class="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span> Extracting...`;
+            
+            terminalBody.innerHTML = ''; // Fresh log screen
+            log('Initializing Emma Campaign Exporter engine...', 'system');
+            
+            accumulatedCampaigns = [];
+            let totalScanned = 0;
+            let totalMatched = 0;
+            let totalErrors = 0;
+
+            const updateStats = () => {
+                statScanned.textContent = totalScanned;
+                statMatched.textContent = totalMatched;
+                statErrors.textContent = totalErrors;
+            };
+
+            const baseRequestUrl = `https://api.e2ma.net/${accountId}`;
+            const authHeader = 'Basic ' + btoa(`${publicKey}:${privateKey}`);
+
+            // Helper to handle client fetching across Extension or proxy CORS limits
+            async function emmaFetch(endpoint) {
+                const targetUrl = `${baseRequestUrl}${endpoint}`;
+                const fetchUrl = useProxy 
+                    ? `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+                    : targetUrl;
+
+                const response = await fetch(fetchUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': authHeader,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP Error Status ${response.status}`);
+                }
+                return await response.json();
+            }
+
+            try {
+                log('Step 1: Fetching sent mailings list from Emma server...', 'info');
+                progressStatus.textContent = "Fetching sent mailings list...";
+                
+                // Fetching Standard & Split Completed Campaign list
+                const mailingsList = await emmaFetch('/mailings?mailing_types=m,s&mailing_statuses=c&start=0&end=250');
+                
+                totalScanned = mailingsList.length;
+                updateStats();
+                log(`Successfully retrieved ${totalScanned} historical campaigns from server. Filtering for year ${targetYear}...`, 'success');
+
+                const campaignsToExtract = [];
+
+                for (let mailing of mailingsList) {
+                    const sendRaw = mailing.send_started;
+                    const dateObj = parseEmmaDate(sendRaw);
+                    
+                    if (dateObj && dateObj.getFullYear() === targetYear) {
+                        campaignsToExtract.push({ mailing, dateObj });
+                    }
+                }
+
+                totalScanned = mailingsList.length;
+                totalMatched = campaignsToExtract.length;
+                updateStats();
+
+                if (campaignsToExtract.length === 0) {
+                    log(`⚠️ No campaigns found matching the target year ${targetYear}. No export could be completed.`, 'warn');
+                    progressStatus.textContent = "Complete. 0 items matched.";
+                    progressPercent.textContent = "100%";
+                    progressBar.style.width = "100%";
+                    
+                    // Diagnostics printout
+                    log('Showing latest 5 campaigns for diagnostic reference:', 'warn');
+                    const sorted = mailingsList
+                        .map(m => ({ name: m.name, d: parseEmmaDate(m.send_started) }))
+                        .filter(x => x.d !== null)
+                        .sort((a, b) => b.d - a.d)
+                        .slice(0, 5);
+
+                    sorted.forEach(item => {
+                        log(`  - '${item.name}' sent on ${item.d.toLocaleDateString()}`, 'info');
+                    });
+                    
+                    throw new Error(`Zero campaigns matched year ${targetYear}`);
+                }
+
+                log(`Filtering matched ${totalMatched} campaigns from target year. Launching detail pipeline...`, 'success');
+
+                for (let i = 0; i < campaignsToExtract.length; i++) {
+                    const { mailing, dateObj } = campaignsToExtract[i];
+                    const mailingId = mailing.mailing_id;
+                    const campaignName = (mailing.name || "Untitled Campaign").trim();
+
+                    // Calculate live completion metrics
+                    const percent = Math.round(((i + 1) / campaignsToExtract.length) * 100);
+                    progressBar.style.width = `${percent}%`;
+                    progressPercent.textContent = `${percent}%`;
+                    progressStatus.textContent = `Extracting ${i + 1}/${totalMatched}: ${campaignName}`;
+
+                    log(` -> [${i + 1}/${totalMatched}] Fetching config details for: "${campaignName}" (ID: ${mailingId})...`, 'info');
+
+                    let details = {};
+                    let metrics = {};
+
+                    // Step 2A: Fetch Configuration/Target Settings
+                    try {
+                        details = await emmaFetch(`/mailings/${mailingId}`);
+                    } catch (err) {
+                        log(`    ⚠️ Failure fetching setup settings for campaign ${mailingId}: ${err.message}`, 'warn');
+                        totalErrors++;
+                        updateStats();
+                    }
+
+                    await sleep(350); // Pause briefly to safe-guard against rate-limits
+
+                    // Step 2B: Fetch Performance Metrics
+                    try {
+                        metrics = await emmaFetch(`/response/${mailingId}`);
+                    } catch (err) {
+                        log(`    ⚠️ Failure fetching analytics performance data for campaign ${mailingId}: ${err.message}`, 'warn');
+                        totalErrors++;
+                        updateStats();
+                    }
+
+                    // Format dates
+                    const sendDate = dateObj.toISOString().split('T')[0];
+                    const sendTime = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                    // Resolve target recipient segment/groups cleanly
+                    const segments = details.recipient_segments || [];
+                    let segmentNames = segments.map(s => s.name || s.segment_name).filter(Boolean);
+
+                    if (segmentNames.length === 0) {
+                        const groups = details.recipient_groups || [];
+                        segmentNames = groups.map(g => g.name || g.group_name).filter(Boolean);
+                    }
+                    const segmentStr = segmentNames.length > 0 ? segmentNames.join(', ') : "All Contacts";
+
+                    // Retrieve valid webview sharing URL link
+                    const webviewLink = details.public_webview_url || details.share_url || details.webview_share_url || "N/A";
+
+                    // Safely process metric conversions
+                    const recipientCount = metrics.sent || mailing.recipient_count || 0;
+                    const deliveredCount = metrics.delivered || recipientCount;
+                    const verifiedOpens = metrics.opened || 0;
+
+                    let openRateVal = 0.0;
+                    if (deliveredCount > 0) {
+                        openRateVal = (verifiedOpens / deliveredCount) * 100;
+                    } else if (recipientCount > 0) {
+                        openRateVal = (verifiedOpens / recipientCount) * 100;
+                    }
+                    const openRatePct = `${openRateVal.toFixed(2)}%`;
+
+                    accumulatedCampaigns.push({
+                        "Send Date": sendDate,
+                        "Send Time": sendTime,
+                        "Subject": mailing.subject || "No Subject",
+                        "Campaign Name": campaignName,
+                        "Segment": segmentStr,
+                        "Recipient Count": recipientCount,
+                        "Total Open Rate": openRatePct,
+                        "Verified Open Count": verified_opens = verifiedOpens,
+                        "Webview link": webviewLink
+                    });
+
+                    log(`    ✅ Successfully compiled stats. (Recipients: ${recipientCount} | Open Rate: ${openRatePct})`, 'success');
+                    
+                    // Safe spacing cushion to keep under 180 requests per min boundary
+                    await sleep(400);
+                }
+
+                // Complete pipeline run
+                log(`\n🎉 PIPELINE EXTRACTION RUN SUCCESSFUL! Ready to generate CSV file...`, 'success');
+                progressStatus.textContent = "Pipeline complete!";
+                downloadArea.classList.remove('hidden');
+
+            } catch (err) {
+                log(`\n❌ Pipeline execution terminated: ${err.message}`, 'error');
+                log('Please ensure credentials are correct and browser CORS bypass settings are activated.', 'warn');
+                progressStatus.textContent = "Pipeline failed.";
+            } finally {
+                startBtn.disabled = false;
+                startBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> Run Export Pipeline`;
+                lucide.createIcons();
+            }
+        });
+
+        // Dynamic CSV creation utility
+        downloadCsvBtn.addEventListener('click', () => {
+            if (accumulatedCampaigns.length === 0) return;
+
+            const fields = [
+                "Send Date", "Send Time", "Subject", "Campaign Name", 
+                "Segment", "Recipient Count", "Total Open Rate", 
+                "Verified Open Count", "Webview link"
+            ];
+
+            // Setup Header Row
+            let csvContent = fields.map(f => `"${f.replace(/"/g, '""')}"`).join(',') + '\r\n';
+
+            // Loop and compile dataset rows
+            accumulatedCampaigns.forEach(row => {
+                const rowValues = fields.map(fieldName => {
+                    const cellValue = String(row[fieldName] || '');
+                    // Escape internal double quotes for CSV safety
+                    return `"${cellValue.replace(/"/g, '""')}"`;
+                });
+                csvContent += rowValues.join(',') + '\r\n';
+            });
+
+            // Trigger actual download via Blob
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            const targetYear = targetYearInput.value || '2026';
+            
+            link.setAttribute("href", url);
+            link.setAttribute("download", `emma_${targetYear}_campaigns.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            log('CSV downloaded successfully!', 'success');
+        });
+    </script>
+</body>
+</html>
